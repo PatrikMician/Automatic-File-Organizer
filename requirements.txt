@@ -1,1 +1,2 @@
 Flask>=3.0
+# Volitelné (START.bat to zkusí doinstalovat samo): pillow - rychlé zmenšené náhledy obrázků

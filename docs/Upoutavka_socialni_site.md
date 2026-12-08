@@ -26,6 +26,7 @@ Každý z nás to zná: složka plná fotek, PDF, hudby a instalátorů, ve kter
 Co umí:
 ✅ procházet složky, nahrávat soubory přetažením, přejmenovat a mazat
 ✅ roztřídit soubory podle typu, přípony, data nebo velikosti
+✅ přepínat pohledy jako v Průzkumníku (ikony s náhledy fotek, seznam, dlaždice…) a řadit podle názvu, data nebo velikosti
 ✅ ukázat náhled změn ještě před přesunem
 ✅ vrátit poslední uspořádání tlačítkem Zpět
 ✅ bezpečně pracovat jen ve vyhrazené složce

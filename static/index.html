@@ -22,6 +22,18 @@
     <button id="btn-mkdir">＋ Nová složka</button>
     <button id="btn-rename">✎ Přejmenovat</button>
     <button id="btn-delete" class="danger">🗑 Smazat</button>
+    <span class="sep-v"></span>
+    <div class="dd" id="dd-sort">
+      <button id="btn-sort" aria-haspopup="true">⇅ Seřadit ▾</button>
+      <div class="menu" hidden></div>
+    </div>
+    <div class="dd" id="dd-view">
+      <button id="btn-view" aria-haspopup="true">▦ Zobrazit ▾</button>
+      <div class="menu" hidden></div>
+    </div>
+    <label class="size-slider" id="size-wrap" hidden title="Velikost ikon (nebo Ctrl + kolečko myši)">
+      Velikost <input type="range" id="tile-size" min="64" max="300" step="4">
+    </label>
     <span class="spacer"></span>
     <button id="btn-organize" class="primary">✨ Automaticky uspořádat</button>
     <button id="btn-undo">↶ Zpět</button>
@@ -48,6 +60,7 @@
         </thead>
         <tbody id="file-list"></tbody>
       </table>
+      <div class="grid" id="grid" hidden></div>
       <div class="empty" id="empty" hidden>Složka je prázdná. Přetáhni sem soubory nebo je nahraj tlačítkem.</div>
       <div class="drop-hint" id="drop-hint">Pusť soubory pro nahrání</div>
     </section>

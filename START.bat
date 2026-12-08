@@ -23,5 +23,8 @@ if errorlevel 1 (
   )
 )
 
+%PY% -c "import PIL" >nul 2>nul
+if errorlevel 1 %PY% -m pip install pillow >nul 2>nul
+
 %PY% app.py
 if errorlevel 1 pause

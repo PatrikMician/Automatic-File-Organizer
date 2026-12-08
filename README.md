@@ -20,9 +20,17 @@ Aplikace se otevře ve vlastním okně (bez adresního řádku) přes Microsoft 
 které stačí mít nainstalované. Zavřením okna se aplikace ukončí. Pokud žádný z nich není nalezen,
 otevře se běžný prohlížeč.
 
+Náhledy obrázků jsou rychlejší s knihovnou Pillow (`pip install pillow`, START.bat ji zkusí doinstalovat sám),
+bez ní aplikace funguje také, jen načítá originály.
+
 Klasický režim v prohlížeči: `python app.py --browser` a otevřít http://127.0.0.1:5000
 
 ## Použití
+- **Zobrazit** přepíná pohledy jako v Průzkumníku souborů: největší, velké, střední a malé ikony (u obrázků
+  s náhledem), seznam, podrobnosti, dlaždice a obsah. U velkých ikon jde velikost měnit posuvníkem nebo
+  Ctrl + kolečkem myši.
+- **Seřadit** řadí podle názvu, data změny, typu nebo velikosti, vzestupně i sestupně (složky jsou vždy nahoře).
+  V pohledu Podrobnosti lze řadit i kliknutím na záhlaví sloupce. Zvolený pohled a řazení si aplikace pamatuje.
 - Aplikace pracuje ve složce `workspace/` (jsou v ní ukázkové soubory na vyzkoušení).
 - Soubory můžeš nahrát tlačítkem nebo je přetáhnout do okna.
 - Tlačítko **Automaticky uspořádat** nabídne 4 režimy: podle typu, přípony, data a velikosti.

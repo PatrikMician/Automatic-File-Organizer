@@ -9,6 +9,7 @@ a hlavně automaticky třídit soubory do složek podle pravidel
 Spuštění: python app.py (otevře se ve vlastním okně), nebo START.bat na Windows.
 Licence: MIT.
 """
+import io
 import json
 import logging
 import os
@@ -90,6 +91,7 @@ def info(p: Path) -> dict:
         "is_dir": is_dir,
         "size": None if is_dir else st.st_size,
         "modified": datetime.fromtimestamp(st.st_mtime).strftime("%d.%m.%Y %H:%M"),
+        "mtime": st.st_mtime,
         "category": "Složka" if is_dir else category_of(p),
         "ext": "" if is_dir else p.suffix.lower().lstrip("."),
     }
@@ -204,6 +206,31 @@ def api_preview():
     if not p.is_file():
         abort(404)
     return send_file(p)
+
+
+@app.route("/api/thumb")
+def api_thumb():
+    """Náhled obrázku. S nainstalovanou knihovnou Pillow se zmenší (rychlé), bez ní se pošle originál."""
+    p = safe_path(request.args.get("path", ""))
+    if not p.is_file():
+        abort(404)
+    size = max(32, min(int(request.args.get("s", 256)), 1024))
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        return send_file(p, max_age=3600)
+    try:
+        with Image.open(p) as im:
+            im = ImageOps.exif_transpose(im)
+            im.thumbnail((size, size))
+            has_alpha = im.mode in ("RGBA", "LA", "P") and "transparency" in im.info or im.mode in ("RGBA", "LA")
+            im = im.convert("RGBA" if has_alpha else "RGB")
+            buf = io.BytesIO()
+            im.save(buf, "PNG" if has_alpha else "JPEG", **({} if has_alpha else {"quality": 82}))
+        buf.seek(0)
+        return send_file(buf, mimetype="image/png" if has_alpha else "image/jpeg", max_age=3600)
+    except Exception:
+        return send_file(p, max_age=3600)   # nečitelný formát: nechá se na prohlížeči
 
 
 @app.route("/api/stats")
