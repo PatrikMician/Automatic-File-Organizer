@@ -98,6 +98,9 @@ menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 1
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.error { background: var(--danger); }
 
+#ask-input { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; margin-top: 6px; }
+button.primary.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+
 @media (max-width: 760px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { display: none; }

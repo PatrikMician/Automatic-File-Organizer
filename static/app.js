@@ -33,6 +33,21 @@ function toast(msg, error = false) {
   clearTimeout(toast._t); toast._t = setTimeout(() => (t.className = "toast"), 2800);
 }
 function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+// Vlastní dialog místo prompt()/confirm() (ty ve vlastním okně aplikace nemusí fungovat).
+function ask({ title, message = "", input = false, value = "", ok = "OK", danger = false }) {
+  return new Promise((resolve) => {
+    const dlg = $("#dlg-ask"), inp = $("#ask-input"), btn = $("#ask-ok");
+    $("#ask-title").textContent = title; $("#ask-msg").textContent = message;
+    $("#ask-msg").hidden = !message;
+    inp.hidden = !input; inp.value = value;
+    btn.textContent = ok; btn.classList.toggle("danger", danger);
+    dlg.returnValue = "";
+    $("#ask-cancel").onclick = () => dlg.close("cancel");
+    dlg.onclose = () => resolve(dlg.returnValue === "ok" ? (input ? inp.value.trim() : true) : null);
+    dlg.showModal();
+    if (input) { inp.focus(); inp.select(); }
+  });
+}
 const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
 
 // ------------------------------------------------------------- načtení
@@ -148,7 +163,7 @@ $("#btn-upload").onclick = () => $("#file-input").click();
 $("#file-input").onchange = guard(async (e) => { await upload(e.target.files); e.target.value = ""; });
 
 $("#btn-mkdir").onclick = guard(async () => {
-  const name = prompt("Název nové složky:");
+  const name = await ask({ title: "Nová složka", input: true, ok: "Vytvořit" });
   if (!name) return;
   await post("/api/mkdir", { path: state.path, name });
   await load();
@@ -156,19 +171,19 @@ $("#btn-mkdir").onclick = guard(async () => {
 $("#btn-rename").onclick = guard(async () => {
   const p = selectedOne(); if (!p) return;
   const old = p.split("/").pop();
-  const name = prompt("Nový název:", old);
+  const name = await ask({ title: "Přejmenovat", input: true, value: old, ok: "Přejmenovat" });
   if (!name || name === old) return;
   await post("/api/rename", { path: p, name });
   await load();
 });
 $("#btn-delete").onclick = guard(async () => {
   if (!state.selected.size) return toast("Nic není vybráno", true);
-  if (!confirm(`Opravdu smazat ${state.selected.size} položek? Tuto akci nelze vrátit.`)) return;
+  if (!(await ask({ title: "Smazat položky", message: `Opravdu smazat ${state.selected.size} položek? Tuto akci nelze vrátit.`, ok: "Smazat", danger: true }))) return;
   await post("/api/delete", { paths: [...state.selected] });
   toast("Smazáno"); await load();
 });
 $("#btn-undo").onclick = guard(async () => {
-  if (!confirm("Vrátit poslední automatické uspořádání?")) return;
+  if (!(await ask({ title: "Zpět", message: "Vrátit poslední automatické uspořádání?", ok: "Vrátit" }))) return;
   const r = await post("/api/organize/undo", {});
   toast(`Vráceno ${r.restored} souborů`); await load();
 });

@@ -8,6 +8,7 @@ Postavil jsem webovou aplikaci, která ti ji uklidí za pár vteřin. ✨
 Vybereš pravidlo (podle typu, přípony, data nebo velikosti), uvidíš náhled a jedním klikem je hotovo. Nechceš výsledek? Tlačítko Zpět všechno vrátí.
 
 🛠 Python • HTML • CSS • JavaScript
+🔓 Open source (MIT), spuštění jedním skriptem
 🎓 Moje ročníková práce
 
 Chceš vidět, jak to funguje? Koukni na video! 👀

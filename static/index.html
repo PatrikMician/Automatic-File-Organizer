@@ -96,6 +96,19 @@
     </form>
   </dialog>
 
+  <!-- Dialog: dotaz / potvrzení (místo prompt a confirm) -->
+  <dialog id="dlg-ask">
+    <form method="dialog" class="dlg">
+      <h2 id="ask-title"></h2>
+      <p class="muted" id="ask-msg"></p>
+      <input type="text" id="ask-input" autocomplete="off" hidden>
+      <menu>
+        <button type="button" id="ask-cancel">Zrušit</button>
+        <button value="ok" id="ask-ok" class="primary">OK</button>
+      </menu>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status"></div>
   <script src="/static/app.js"></script>
 </body>

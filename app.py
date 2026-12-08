@@ -5,11 +5,21 @@ Aplikace funguje jako jednoduchý průzkumník souborů v bezpečné složce
 "workspace". Umí procházet složky, nahrávat soubory, mazat/přejmenovat
 a hlavně automaticky třídit soubory do složek podle pravidel
 (typ souboru, přípona, datum, velikost) s náhledem a funkcí Zpět.
+
+Spuštění: python app.py (otevře se ve vlastním okně), nebo START.bat na Windows.
+Licence: MIT.
 """
 import json
+import logging
 import os
 import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
 import time
+import webbrowser
 from datetime import datetime
 from pathlib import Path
 
@@ -310,7 +320,84 @@ def err(e):
     return jsonify(error=getattr(e, "description", "Chyba")), e.code
 
 
+# ---------------------------------------------------------------- spuštění ve vlastním okně
+TITLE = "Automatický organizátor souborů"
+
+
+def free_port(preferred: int = 5000) -> int:
+    """Vrátí preferovaný port, a pokud je obsazený, tak jiný volný."""
+    for port in (preferred, 0):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            try:
+                sock.bind(("127.0.0.1", port))
+                return sock.getsockname()[1]
+            except OSError:
+                continue
+    raise RuntimeError("Nenašel jsem volný port")
+
+
+def start_server(port: int) -> None:
+    """Spustí Flask na pozadí a počká, až odpovídá."""
+    logging.getLogger("werkzeug").setLevel(logging.ERROR)
+    threading.Thread(
+        target=lambda: app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False),
+        daemon=True,
+    ).start()
+    for _ in range(100):
+        try:
+            socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
+            return
+        except OSError:
+            time.sleep(0.1)
+    raise RuntimeError("Server se nespustil")
+
+
+def find_browser():
+    """Najde Edge nebo Chrome, které umí režim aplikace (okno bez adresního řádku)."""
+    candidates = []
+    if sys.platform.startswith("win"):
+        for env in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
+            base = os.environ.get(env)
+            if base:
+                candidates += [Path(base) / "Microsoft/Edge/Application/msedge.exe",
+                               Path(base) / "Google/Chrome/Application/chrome.exe"]
+    elif sys.platform == "darwin":
+        candidates += [Path("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+                       Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")]
+    for name in ("microsoft-edge", "google-chrome", "chromium", "chromium-browser", "chrome"):
+        found = shutil.which(name)
+        if found:
+            candidates.append(Path(found))
+    return next((c for c in candidates if c.exists()), None)
+
+
+def open_window(url: str) -> bool:
+    """Otevře aplikaci ve vlastním okně a vrátí se, až uživatel okno zavře."""
+    exe = find_browser()
+    if not exe:
+        return False
+    profile = Path(tempfile.gettempdir()) / "organizer-souboru-okno"   # samostatný profil = samostatný proces
+    proc = subprocess.Popen([str(exe), f"--app={url}", f"--user-data-dir={profile}",
+                             "--window-size=1280,820", "--no-first-run",
+                             "--no-default-browser-check"])
+    proc.wait()
+    return True
+
+
 if __name__ == "__main__":
     print(f"Pracovní složka: {ROOT}")
-    print("Otevři v prohlížeči: http://127.0.0.1:5000")
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    if "--browser" in sys.argv:        # klasický režim: běží server a otevře se běžný prohlížeč
+        print("Otevři v prohlížeči: http://127.0.0.1:5000")
+        app.run(host="127.0.0.1", port=5000, debug=False)
+    else:
+        port = free_port()
+        url = f"http://127.0.0.1:{port}"
+        start_server(port)
+        print(f"Server běží na {url}. Aplikaci ukončíš zavřením okna.")
+        if not open_window(url):
+            print("Edge ani Chrome jsem nenašel, otevírám běžný prohlížeč. Ukončení: Ctrl+C.")
+            webbrowser.open(url)
+            try:
+                threading.Event().wait()
+            except KeyboardInterrupt:
+                pass

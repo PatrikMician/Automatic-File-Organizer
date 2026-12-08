@@ -1,19 +1,26 @@
 # Automatický organizátor souborů
 
 Webová aplikace ve stylu průzkumníka souborů, která umí soubory automaticky uspořádat do složek.
-Autor: Patrik Mičian · ročníková práce
+Autor: Patrik Mičian · ročníková práce · licence MIT (open source)
 
 ## Technologie
-Python (Flask) · HTML · CSS · JavaScript
+Python (Flask) · HTML · CSS · JavaScript. Všechen kód je otevřený a použité knihovny
+(Flask a jeho závislosti) jsou open source.
 
 ## Spuštění
-1. Nainstaluj Python 3.9 nebo novější.
-2. V této složce spusť:
-   ```
-   pip install -r requirements.txt
-   python app.py
-   ```
-3. Otevři v prohlížeči http://127.0.0.1:5000
+**Windows:** dvojklikem na `START.bat`. Skript sám najde Python, v případě potřeby nainstaluje
+Flask a spustí aplikaci.
+
+**Ručně (Windows, Linux, macOS):**
+```
+pip install -r requirements.txt
+python app.py
+```
+Aplikace se otevře ve vlastním okně (bez adresního řádku) přes Microsoft Edge nebo Google Chrome,
+které stačí mít nainstalované. Zavřením okna se aplikace ukončí. Pokud žádný z nich není nalezen,
+otevře se běžný prohlížeč.
+
+Klasický režim v prohlížeči: `python app.py --browser` a otevřít http://127.0.0.1:5000
 
 ## Použití
 - Aplikace pracuje ve složce `workspace/` (jsou v ní ukázkové soubory na vyzkoušení).
@@ -24,12 +31,14 @@ Python (Flask) · HTML · CSS · JavaScript
 
 ## Struktura
 ```
-app.py              server a logika (Flask, REST API)
+START.bat           jeden skript pro spuštění na Windows
+app.py              server, logika a spuštění okna (Flask, REST API)
 static/index.html   struktura stránky
 static/style.css    vzhled
 static/app.js       ovládání a komunikace se serverem
 workspace/          pracovní složka s ukázkovými soubory
 requirements.txt    závislosti
+LICENSE             licence MIT
 ```
 
 ## Bezpečnost
